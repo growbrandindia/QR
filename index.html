@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro QR Stylist</title>
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f1f5f9; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        h2 { margin-top: 0; color: #1e293b; text-align: center; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .full { grid-column: span 2; }
+        
+        label { font-size: 12px; font-weight: bold; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+        
+        .upload-area { border: 2px dashed #cbd5e1; padding: 10px; text-align: center; border-radius: 8px; cursor: pointer; }
+        
+        #canvas-container { background: #fff; padding: 15px; border-radius: 12px; display: flex; justify-content: center; margin: 20px 0; min-height: 300px; }
+        
+        .btn-group { display: flex; gap: 10px; }
+        button { flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-gen { background: var(--primary); color: white; }
+        .btn-dl { background: #10b981; color: white; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>QR Brand Studio</h2>
+    
+    <div class="grid">
+        <div class="full">
+            <label>Link or Text</label>
+            <input type="text" id="qr-data" placeholder="https://your-brand.com" value="https://google.com">
+        </div>
+
+        <div>
+            <label>Dot Style</label>
+            <select id="dot-style">
+                <option value="dots">Dots (Trending)</option>
+                <option value="rounded">Smooth (Liquid)</option>
+                <option value="extra-rounded">Extra Round</option>
+                <option value="classy-rounded">Classy (Premium)</option>
+                <option value="square">Classic Square</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Corner Shape</label>
+            <select id="corner-style">
+                <option value="dot">Circular</option>
+                <option value="extra-rounded">Rounded Square</option>
+                <option value="square">Sharp Square</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Primary Color</label>
+            <input type="color" id="color-1" value="#4f46e5">
+        </div>
+
+        <div>
+            <label>Gradient (Optional)</label>
+            <input type="color" id="color-2" value="#4f46e5">
+        </div>
+
+        <div class="full">
+            <label>Center Logo (Image)</label>
+            <input type="file" id="logo-input" accept="image/*">
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div class="btn-group">
+        <button class="btn-gen" onclick="updateQR()">Generate & Style</button>
+        <button class="btn-dl" onclick="downloadQR()">Download PNG</button>
+    </div>
+</div>
+
+<script>
+    let logoData = "";
+
+    const qrCode = new QRCodeStyling({
+        width: 300,
+        height: 300,
+        data: "https://google.com",
+        margin: 10,
+        dotsOptions: { color: "#4f46e5", type: "dots" },
+        backgroundOptions: { color: "#ffffff" },
+        imageOptions: { crossOrigin: "anonymous", margin: 10, imageSize: 0.4 }
+    });
+
+    // Handle Logo Upload
+    document.getElementById('logo-input').addEventListener('change', function(e) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            logoData = reader.result;
+            updateQR();
+        }
+        reader.readAsDataURL(e.target.files[0]);
+    });
+
+    function updateQR() {
+        const data = document.getElementById("qr-data").value;
+        const dotStyle = document.getElementById("dot-style").value;
+        const cornerStyle = document.getElementById("corner-style").value;
+        const c1 = document.getElementById("color-1").value;
+        const c2 = document.getElementById("color-2").value;
+
+        qrCode.update({
+            data: data,
+            image: logoData,
+            dotsOptions: {
+                type: dotStyle,
+                gradient: {
+                    type: "linear",
+                    rotation: 45,
+                    colorStops: [{ offset: 0, color: c1 }, { offset: 1, color: c2 }]
+                }
+            },
+            cornersSquareOptions: {
+                type: cornerStyle,
+                color: c1
+            },
+            cornersDotOptions: {
+                type: cornerStyle,
+                color: c1
+            }
+        });
+    }
+
+    function downloadQR() {
+        qrCode.download({ name: "styled-qr", extension: "png" });
+    }
+
+    qrCode.append(document.getElementById("canvas-container"));
+    updateQR(); // Initial render
+</script>
+
+</body>
+</html>
